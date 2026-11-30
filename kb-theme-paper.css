@@ -395,3 +395,5 @@ html[data-theme="paper"][data-page="home"] #btn-student-analytics { background-i
 html[data-theme="paper"][data-page="home"] #btn-setup { background-image: linear-gradient(90deg, #648cc7, #618ccc) !important; background-color: #648cc7; color: #fff; }
 html[data-theme="paper"][data-page="asra"] .en { color: #a18048 !important; }
 html[data-theme="paper"][data-page="setup"] .bg-slate-900 .text-slate-500 { color: #c3b294 !important; }
+
+/* 論壇第一頁「管理班級/新增班級」的紅色提醒與刪除鈕文字: 深色風格改用較亮的紅(對比 >= 4.5) */

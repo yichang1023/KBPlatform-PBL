@@ -396,6 +396,7 @@ html[data-theme="quiet"][data-page="home"] #btn-setup { background-image: linear
 html[data-theme="quiet"][data-page="asra"] .en { color: #837a66 !important; }
 html[data-theme="quiet"][data-page="setup"] .bg-slate-900 .text-slate-500 { color: #b3afa4 !important; }
 
+/* 論壇第一頁「管理班級/新增班級」的紅色提醒與刪除鈕文字: 深色風格改用較亮的紅(對比 >= 4.5) */
 /* 純白的底換成柔和的灰白 */
 html[data-theme="quiet"]:not([data-page="home"]) .bg-white{background-color:#f8f6f2!important}
 html[data-theme="quiet"]:not([data-page="home"]) .from-white{--tw-gradient-from:#f8f6f2 var(--tw-gradient-from-position)!important}

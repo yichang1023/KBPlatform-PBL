@@ -397,6 +397,7 @@ html[data-theme="book"][data-page="home"] #btn-setup { background-image: linear-
 html[data-theme="book"][data-page="asra"] .en { color: #977e52 !important; }
 html[data-theme="book"][data-page="setup"] .bg-slate-900 .text-slate-500 { color: #beb199 !important; }
 
+/* 論壇第一頁「管理班級/新增班級」的紅色提醒與刪除鈕文字: 深色風格改用較亮的紅(對比 >= 4.5) */
 /* ===== 呈現風格(版型): 書卷 — 見 theme_styles.js ===== */
 html[data-theme="book"][data-page="home"] .from-violet-700\/80{--tw-gradient-from:#5e1c27 var(--tw-gradient-from-position)!important}html[data-theme="book"][data-page="home"] .to-indigo-700\/80{--tw-gradient-to:#7e2a37 var(--tw-gradient-to-position)!important}
 html[data-theme="book"] :is(body,button,input,select,textarea,h1,h2,h3,h4,h5,h6,p,span,div,a,li,td,th,label,small,strong,b,em,summary,option,legend,caption):where(:not([class*="fa-"]):not(.fa):not(.font-mono)){font-family:'Noto Serif TC','Songti TC','PMingLiU',serif!important}

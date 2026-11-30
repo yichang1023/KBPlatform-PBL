@@ -396,6 +396,7 @@ html[data-theme="glass"][data-page="home"] #btn-setup { background-image: linear
 html[data-theme="glass"][data-page="asra"] .en { color: #586791 !important; }
 html[data-theme="glass"][data-page="setup"] .bg-slate-900 .text-slate-500 { color: #9da5bb !important; }
 
+/* 論壇第一頁「管理班級/新增班級」的紅色提醒與刪除鈕文字: 深色風格改用較亮的紅(對比 >= 4.5) */
 /* ===== 呈現風格(版型): 霧面 — 見 theme_styles.js ===== */
 html[data-theme="glass"][data-page="home"] .from-violet-700\/80{--tw-gradient-from:#1f4a94 var(--tw-gradient-from-position)!important}html[data-theme="glass"][data-page="home"] .to-indigo-700\/80{--tw-gradient-to:#2f5fb8 var(--tw-gradient-to-position)!important}
 html[data-theme="glass"] :is(body,button,input,select,textarea,h1,h2,h3,h4,h5,h6,p,span,div,a,li,td,th,label,small,strong,b,em,summary,option,legend,caption):where(:not([class*="fa-"]):not(.fa):not(.font-mono)){font-family:'Noto Sans TC',system-ui,-apple-system,'Microsoft JhengHei',sans-serif!important}

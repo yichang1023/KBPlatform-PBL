@@ -446,7 +446,7 @@
                     // 正在寫留言(視窗開著)時,背後的畫面先不動,送出或關掉視窗後再一次補上
                     const composerOpen = (() => { const m = document.getElementById('modal-node'); return !!m && !m.classList.contains('hidden'); })();
                     if (composerOpen && window.state.currentView === 'canvas') { window.state._pendingRemote = true; return; }
-                    if (window.state.currentView === 'entrance') { const ks = window.KBSub && window.KBSub._state; if (!(ks && (ks.cr || ks.add || ks.menu))) window.ui.renderEntrance(); }   // 老師正在填「新增班級/科目」時不要重畫,免得填到一半被清掉
+                    if (window.state.currentView === 'entrance') { const ks = window.KBSub && window.KBSub._state; if (!(ks && (ks.cr || ks.add || ks.menu || ks.manage))) window.ui.renderEntrance(); }   // 老師正在填「新增班級/科目」時不要重畫,免得填到一半被清掉
                     else if (window.state.currentView === 'canvas') window.ui.refreshCanvas();
                     window.ui.renderUserInfo(); window.ui.renderUserMenu(); window.app.updateTrashBadge();
                 });

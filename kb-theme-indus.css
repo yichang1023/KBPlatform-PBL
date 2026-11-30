@@ -534,6 +534,8 @@ html[data-theme="indus"]:not([data-page="home"]) .text-amber-900{color:#fcd34d!i
 html[data-theme="indus"]:not([data-page="home"]) .text-teal-800\/80{color:#5eead4!important}
 html[data-theme="indus"]:not([data-page="home"]) .hover\:bg-slate-100:hover{background-color:#2a2d30!important}
 html[data-theme="indus"]:not([data-page="home"]) .hover\:bg-indigo-100:hover{background-color:rgba(189,96,15,0.18)!important}
+html[data-theme="indus"]:not([data-page="home"]) .border-red-300{border-color:rgba(239,68,68,0.4)!important}
+html[data-theme="indus"]:not([data-page="home"]) .hover\:bg-red-50:hover{background-color:rgba(239,68,68,0.12)!important}
 html[data-theme="indus"]:not([data-page="home"]) .hover\:text-red-600:hover{color:#fca5a5!important}
 html[data-theme="indus"]:not([data-page="home"]) .hover\:text-slate-900:hover{color:#e9eaeb!important}
 html[data-theme="indus"]:not([data-page="home"]) .hover\:bg-emerald-100:hover{background-color:rgba(16,185,129,0.18)!important}
@@ -542,7 +544,6 @@ html[data-theme="indus"]:not([data-page="home"]) .border-blue-100{border-color:r
 html[data-theme="indus"]:not([data-page="home"]) .text-blue-800{color:#93c5fd!important}
 html[data-theme="indus"]:not([data-page="home"]) .bg-red-100{background-color:rgba(239,68,68,0.18)!important}
 html[data-theme="indus"]:not([data-page="home"]) .hover\:bg-red-100:hover{background-color:rgba(239,68,68,0.18)!important}
-html[data-theme="indus"]:not([data-page="home"]) .hover\:bg-red-50:hover{background-color:rgba(239,68,68,0.12)!important}
 html[data-theme="indus"]:not([data-page="home"]) .text-blue-700{color:#93c5fd!important}
 html[data-theme="indus"]:not([data-page="home"]) .hover\:bg-green-100:hover{background-color:rgba(34,197,94,0.18)!important}
 html[data-theme="indus"]:not([data-page="home"]) .border-amber-300{border-color:rgba(245,158,11,0.4)!important}
@@ -871,6 +872,9 @@ html[data-theme="dawn"][data-page="home"] div.bg-gradient-to-br, html[data-theme
 
 /* ASRA 頁: 自己定義了深藍的文字變數(--ink, --sub), 夜色底下要換成亮色 */
 html[data-theme="indus"][data-page="asra"] { --ink: #e9eaeb; --sub: #acafb2; }
+html[data-theme="indus"] .text-red-600, html[data-theme="indus"] .text-red-600 { color: #f87171; }
+html[data-theme="indus"] .hover\:bg-red-50:hover, html[data-theme="indus"] .hover\:bg-red-50:hover { background-color: rgba(248,113,113,.14); }
+
 /* ===== 呈現風格(版型): 工業 — 見 theme_styles.js ===== */
 html[data-theme="indus"] :is(body,button,input,select,textarea,h1,h2,h3,h4,h5,h6,p,span,div,a,li,td,th,label,small,strong,b,em,summary,option,legend,caption):where(:not([class*="fa-"]):not(.fa):not(.font-mono)){font-family:'IBM Plex Sans','Noto Sans TC',system-ui,sans-serif!important}
 html[data-theme="indus"] :is(.to-blue-600,.to-blue-500,.to-sky-600,.to-cyan-400){--tw-gradient-to:#c2410c var(--tw-gradient-to-position)!important}
