@@ -66,6 +66,10 @@
         .ai-pulse { animation: pulse-gentle 2s infinite; }
         @keyframes fade-in-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade-in { animation: fade-in-up 0.5s ease-out forwards; }
+        /* 對話框背後不做模糊:要把整張大畫布每一幀都模糊一次,手機與 Chromebook 會一閃一閃(顏色仍是半透明黑,看起來差不多) */
+        .fixed.inset-0[id^="modal-"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        /* 寫留言或看貼文時,背後畫布上的動畫(熱點跳動等)先暫停,打字時不會一直重繪 */
+        body:has(#modal-node:not(.hidden)) #canvas-wrapper *, body:has(#modal-detail:not(.hidden)) #canvas-wrapper * { animation-play-state: paused !important; }
         .category-scroll-container { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
         .category-scroll-container::-webkit-scrollbar { display: none; }
         @media (min-width: 768px) { .category-scroll-container { overflow-x: visible; } }
@@ -436,7 +440,12 @@
                 KB.on((keys, remote) => {
                     if (!remote) return;
                     if (!KB.auth.current()) return;
+                    // 只有跟畫面有關的資料變了才處理;別的分頁只是「有在操作」(session)、稽核、備份,不必重畫(以前每 15 秒就整張重畫一次)
+                    if (!keys.some(k => ['topics', 'nodes', 'trash', 'users', 'classes', 'groups', 'settings'].indexOf(k) >= 0)) return;
                     window.dataManager.applyFromCore();
+                    // 正在寫留言(視窗開著)時,背後的畫面先不動,送出或關掉視窗後再一次補上
+                    const composerOpen = (() => { const m = document.getElementById('modal-node'); return !!m && !m.classList.contains('hidden'); })();
+                    if (composerOpen && window.state.currentView === 'canvas') { window.state._pendingRemote = true; return; }
                     if (window.state.currentView === 'entrance') { const ks = window.KBSub && window.KBSub._state; if (!(ks && (ks.cr || ks.add || ks.menu))) window.ui.renderEntrance(); }   // 老師正在填「新增班級/科目」時不要重畫,免得填到一半被清掉
                     else if (window.state.currentView === 'canvas') window.ui.refreshCanvas();
                     window.ui.renderUserInfo(); window.ui.renderUserMenu(); window.app.updateTrashBadge();
@@ -1999,11 +2008,17 @@
             ['modal-node', 'modal-detail'].forEach(id => { try { window.ui.dragModal(id); } catch (e) {} });
             let lastW = window.innerWidth;   // 只有寬度改變(轉向、縮放)才回到原位; 手機彈出鍵盤只會改變高度, 不能把視窗彈回去
             window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; ['modal-node', 'modal-detail'].forEach(id => { try { window.ui.resetDrag(id); } catch (e) {} }); });
+            // 視窗大小改變:只有「寬度」變了(轉向、縮放;卡片寬度會跟著變)才重畫畫布。手機彈出鍵盤、網址列收放只改變高度,
+            // 以前這裡每次都整張重畫,留言時鍵盤一動就閃一下。現在高度變化只微調捲軸與位置,並且等 200 毫秒穩定了才處理一次。
+            let lastCanvasW = window.innerWidth, rzTimer = null;
             window.addEventListener('resize', () => {
-                if(window.state.currentView === 'canvas') {
-                    window.ui.renderCanvas();
-                    window.app.canvas.applyTransform();
-                }
+                if (window.state.currentView !== 'canvas') return;
+                clearTimeout(rzTimer);
+                rzTimer = setTimeout(() => {
+                    if (window.state.currentView !== 'canvas') return;
+                    if (window.innerWidth !== lastCanvasW) { lastCanvasW = window.innerWidth; window.ui.renderCanvas(); window.app.canvas.applyTransform(); }
+                    else { try { window.app.canvas.applyTransform(); window.app.canvas.initScrollbars(); } catch (e) {} }
+                }, 200);
             });
 
             window.addEventListener('keydown', (e) => {
@@ -2129,6 +2144,7 @@
             try { ['top', 'left', 'width', 'height', 'right', 'bottom'].forEach(k => { document.getElementById(id).style[k] = ''; }); } catch (e) {}
             if (id === 'modal-detail') { try { if (window.KBTts) KBTts.stop(); } catch (e) {} }   // 關掉貼文就停止朗讀
             document.getElementById(id).classList.add('hidden');
+            if (id === 'modal-node' && window.state._pendingRemote) { window.state._pendingRemote = false; setTimeout(() => { try { if (window.state.currentView === 'canvas') window.ui.refreshCanvas(); } catch (e) {} }, 0); }   // 寫留言時收到的別人更新,這時才補畫
             if(id === 'modal-node') {
                 try { if (window.KBVoice) KBVoice.reset(); } catch (e) {}
                 try { if (window.KBMedia) KBMedia.reset(); } catch (e) {}
@@ -2387,7 +2403,7 @@
                  onwheel="window.app.canvas.handleWheel(event)">
                 <div id="canvas-bg"></div>
                 <div id="canvas-content" class="absolute top-0 left-0 w-full h-full origin-top-left will-change-transform">
-                    <div id="cluster-labels-layer" class="absolute top-0 left-0 w-full h-full pointer-events-none z-0 transition-opacity duration-500 opacity-0"></div>
+                    <div id="cluster-labels-layer" class="absolute top-0 left-0 w-full h-full pointer-events-none z-0 transition-opacity duration-500 ${window.state.canvas.isClusterMode ? '' : 'opacity-0'}"></div>
                     <svg id="connections-layer" class="absolute top-0 left-0 w-[10000px] h-[5000px] pointer-events-none overflow-visible z-0"></svg>
                     <div id="nodes-layer" class="z-10"></div>
                 </div>
@@ -2425,16 +2441,15 @@
                 }
             } catch (e) {}
 
-            setTimeout(() => {
-                window.ui.drawConnections(nodes);
-                if (window.state.needsCentering) {
-                    window.app.centerOnFirstNode(false);
-                    window.state.needsCentering = false;
-                } else {
-                    window.app.canvas.applyTransform();
-                }
-                window.app.canvas.initScrollbars();
-            }, 0);
+            // 連線、縮放位置、捲軸跟卡片「同一個畫面」一起完成(以前排到下一個工作才做,中間會先畫出一張沒連線、位置歸零的畫面 → 閃一下)
+            window.ui.drawConnections(nodes);
+            if (window.state.needsCentering) {
+                window.app.centerOnFirstNode(false);
+                window.state.needsCentering = false;
+            } else {
+                window.app.canvas.applyTransform();
+            }
+            window.app.canvas.initScrollbars();
         };
 
         window.ui.renderProfile = () => {
