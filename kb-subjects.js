@@ -20,7 +20,7 @@
   var CLS = { slate: 'bg-slate-100 text-slate-600', indigo: 'bg-indigo-100 text-indigo-700', emerald: 'bg-emerald-100 text-emerald-700', amber: 'bg-amber-100 text-amber-700', rose: 'bg-rose-100 text-rose-700', violet: 'bg-violet-100 text-violet-700' };
   var UNSORTED = '未分類';
 
-  var S = { cr: null, add: null, msg: '', focus: '' };
+  var S = { cr: null, add: null, msg: '', focus: '', menu: false, q: '' };
   var CH_OFF = 'px-3 py-2 md:py-1.5 rounded-lg text-sm border bg-white text-slate-600 border-slate-300 hover:bg-slate-50 transition';
   var CH_ON = 'px-3 py-2 md:py-1.5 rounded-lg text-sm border bg-indigo-50 text-indigo-700 border-indigo-200 font-bold transition';
   var CH_DASH = 'px-3 py-2 md:py-1.5 rounded-lg text-sm border border-dashed border-slate-300 bg-white text-slate-500 hover:bg-slate-50 transition';
@@ -61,22 +61,57 @@
   }
   function step(t, body) { return '<div class="mt-3"><div class="text-xs text-slate-500 mb-1.5">' + t + '</div><div class="flex flex-wrap gap-2 items-center">' + body + '</div></div>'; }
 
+  // 班級選擇:一顆「目前班級」按鈕(點開是依階段分組的清單,班級多時有搜尋)+ 最近用過的 3 個班級快捷鈕。不管老師教幾個班,這一列都不會變長。
+  function recentKey() { return 'kb_sub_recent_' + ((g.state.user && g.state.user.id) || ''); }
+  function recents() { try { var r = JSON.parse(localStorage.getItem(recentKey()) || '[]'); return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+  function touchRecent(id) { if (!id) return; var r = recents().filter(function (x) { return x !== id; }); r.unshift(id); try { localStorage.setItem(recentKey(), JSON.stringify(r.slice(0, 8))); } catch (e) {} }
+  function optLabel(c) { return c.name + (c.archived ? '(已封存)' : '') + (K().classes.isMaterial(c) ? '(教材班・只能看)' : ''); }
+  function menuItem(id, text, on) {
+    return '<button type="button" data-ks="cls" data-v="' + esc(id) + '"' + (on ? ' aria-current="true"' : '') + ' class="w-full text-left px-3 py-3 md:py-2 text-sm flex items-center justify-between gap-2 hover:bg-slate-50 transition ' + (on ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-slate-700') + '"><span class="truncate">' + esc(text) + '</span>' + (on ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : '') + '</button>';
+  }
+  // 同一階段內:年級 → 科別 → 班別(甲乙丙 / 數字依序);舊班級(沒有這些欄位)維持建立順序
+  function classOrder(a, b) {
+    var gi = function (c) { var i = (GR[c.level] || []).indexOf(c.grade); return i < 0 ? 99 : i; };
+    var li = function (c) { var l = c.label || '', i = STEM.indexOf(l); return i >= 0 ? i : (/^d+$/.test(l) ? 100 + parseInt(l, 10) : 1000); };
+    return (gi(a) - gi(b)) || String(a.dept || '').localeCompare(String(b.dept || '')) || (li(a) - li(b));
+  }
+  function menuList(opts, cur, staff, q) {
+    q = (q || '').trim(); var h = '', n = 0;
+    if (staff && (!q || '全部班級'.indexOf(q) >= 0)) { h += menuItem('all', '全部班級', cur === 'all'); n++; }
+    LV.concat(['']).forEach(function (lv) {
+      var cs = opts.filter(function (c) { return (c.level || '') === lv && (!q || c.name.indexOf(q) >= 0); });
+      if (!cs.length) return;
+      if (lv) cs = cs.slice().sort(classOrder);
+      h += '<div class="px-3 pt-2 pb-1 text-xs text-slate-500">' + (lv || '其他') + '</div>';
+      cs.forEach(function (c) { h += menuItem(c.id, optLabel(c), cur === c.id); n++; });
+    });
+    return n ? h : '<p class="px-3 py-3 text-sm text-slate-500">找不到「' + esc(q) + '」</p>';
+  }
   function classBar() {
     var opts = g.app.classOptions(), cur = g.app.currentClass(), staff = g.app.isStaffView();
     if (!staff && opts.length <= 1) {
       return opts.length ? '<div class="text-sm text-slate-600"><i class="fa-solid fa-people-roof text-indigo-500"></i> <span class="font-bold">' + esc(opts[0].name) + '</span></div>' : '';
     }
-    var h = '<div class="flex flex-wrap items-center gap-2" role="group" aria-label="選擇班級"><span class="text-xs text-slate-500"><i class="fa-solid fa-people-roof text-indigo-500"></i> 班級</span>';
-    if (staff) h += chip('cls', 'all', cur === 'all', '全部班級');
-    LV.concat(['']).forEach(function (lv) {
-      var cs = opts.filter(function (c) { return (c.level || '') === lv; });
-      if (!cs.length) return;
-      h += '<span class="text-xs text-slate-500 ml-1">' + (lv || '其他') + '</span>';
-      cs.forEach(function (c) {
-        h += chip('cls', c.id, cur === c.id, c.name + (c.archived ? '(已封存)' : '') + (K().classes.isMaterial(c) ? '(教材班・只能看)' : ''));
-      });
+    touchRecent(cur);
+    var curC = opts.filter(function (c) { return c.id === cur; })[0], curName = cur === 'all' ? '全部班級' : (curC ? optLabel(curC) : '選擇班級');
+    var valid = function (id) { return id !== cur && (id === 'all' ? staff : opts.some(function (c) { return c.id === id; })); };
+    var quick = recents().filter(valid).slice(0, 3);
+    opts.forEach(function (c) { if (quick.length < 3 && c.id !== cur && !c.archived && quick.indexOf(c.id) < 0) quick.push(c.id); });
+    var h = '<div class="relative"><div class="flex flex-wrap items-center gap-2" role="group" aria-label="選擇班級"><span class="text-xs text-slate-500"><i class="fa-solid fa-people-roof text-indigo-500"></i> 班級</span>';
+    h += '<button type="button" id="kbs-trig" data-ks="menu" aria-haspopup="true" aria-expanded="' + !!S.menu + '" class="' + CH_ON + ' inline-flex items-center gap-2 max-w-full"><span class="truncate">' + esc(curName) + '</span><i class="fa-solid fa-chevron-down text-[11px]" aria-hidden="true"></i></button>';
+    quick.forEach(function (id) {
+      var c = opts.filter(function (x) { return x.id === id; })[0], t = id === 'all' ? '全部班級' : (c ? c.name : '');
+      if (t) h += '<button type="button" data-ks="cls" data-v="' + esc(id) + '" title="' + esc(t) + '" class="' + CH_OFF + ' max-w-[9.5rem] truncate">' + esc(t) + '</button>';
     });
-    if (staff && canClass()) h += '<button type="button" data-ks="newcls" aria-label="新增班級" class="' + CH_DASH + '"><i class="fa-solid fa-plus"></i></button>';
+    if (staff && canClass()) h += '<button type="button" data-ks="newcls" aria-label="新增班級" title="新增班級" class="' + CH_DASH + '"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>';
+    h += '</div>';
+    if (S.menu) {
+      h += '<div id="kbs-menu" class="absolute left-0 right-0 md:right-auto md:w-80 top-full mt-1 z-30 bg-white border rounded-xl shadow-lg overflow-hidden">';
+      if (opts.length > 8) h += '<div class="p-2 border-b"><input id="kbs-q" type="search" placeholder="找班級,例如:資訊科" aria-label="找班級" value="' + esc(S.q || '') + '" class="' + INPUT + ' w-full"></div>';
+      h += '<div id="kbs-list" class="overflow-y-auto py-1" style="max-height:min(18rem,55vh)">' + menuList(opts, cur, staff, S.q) + '</div>';
+      if (staff && canClass()) h += '<button type="button" data-ks="newcls" class="w-full text-left px-3 py-3 md:py-2.5 text-sm text-indigo-700 border-t hover:bg-slate-50"><i class="fa-solid fa-plus" aria-hidden="true"></i> 新增班級</button>';
+      h += '</div>';
+    }
     return h + '</div>';
   }
 
@@ -175,6 +210,8 @@
   function setSubjects(c, list) { K().classes.update(c.id, { subjects: list }); }
   function act(a, v) {
     var c0 = S.cr, cur = g.app.currentClass(), cls = classById(cur), full = false; S.msg = '';
+    if (a === 'menu') { S.menu = !S.menu; S.q = ''; S.focus = S.menu ? (g.app.classOptions().length > 8 ? 'kbs-q' : '') : 'kbs-trig'; refresh(false); return; }
+    S.menu = false;
     if (a === 'cls') { g.app.setClass(v); return; }
     if (a === 'newcls') { if (!canClass()) return; S.cr = newCr(); S.add = null; }
     else if (a === 'cancel') S.cr = null;
@@ -255,11 +292,17 @@
   }
 
   document.addEventListener('click', function (e) {
+    if (S.menu && e.target.closest && !e.target.closest('#kbs-menu') && !e.target.closest('[data-ks="menu"]')) { S.menu = false; refresh(false); }
     var b = e.target.closest ? e.target.closest('[data-ks]') : null; if (!b || b.disabled) return;
     act(b.getAttribute('data-ks'), b.getAttribute('data-v'));
   });
-  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'kbs-subin' && S.add) S.add.name = e.target.value; });
+  document.addEventListener('input', function (e) {
+    if (!e.target) return;
+    if (e.target.id === 'kbs-subin' && S.add) S.add.name = e.target.value;
+    if (e.target.id === 'kbs-q') { S.q = e.target.value; var l = document.getElementById('kbs-list'); if (l) l.innerHTML = menuList(g.app.classOptions(), g.app.currentClass(), g.app.isStaffView(), S.q); }
+  });
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && S.menu) { S.menu = false; S.focus = 'kbs-trig'; refresh(false); return; }
     if (e.key !== 'Enter' || !e.target) return;
     var id = e.target.id; if (id === 'kbs-deptin') act('deptadd'); else if (id === 'kbs-cusin') act('cusadd'); else if (id === 'kbs-subin') act('addcus');
   });
