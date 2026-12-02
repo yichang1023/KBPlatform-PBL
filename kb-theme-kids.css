@@ -299,7 +299,7 @@ html[data-theme="kids"] .kbui-input:focus { border-color: #6f26c3; box-shadow: 0
 html[data-theme="kids"] .kbui-menu-h { background: linear-gradient(135deg, #f4effa, #f8f5fd); }
 html[data-theme="kids"] .kbui-item i, html[data-theme="kids"] .kbth-h i { color: #611ab2; }
 html[data-theme="kids"] .kbui-item:hover { background: #ece5f8; }
-html[data-theme="kids"] .kbui-chipbtn, html[data-theme="kids"] .kbth-fab { background: rgba(42,33,59,.9); }
+html[data-theme="kids"] .kbui-chipbtn, html[data-theme="kids"] .kbui-themebtn, html[data-theme="kids"] .kbth-fab { background: rgba(42,33,59,.9); }
 html[data-theme="kids"] .kbth-btn:hover { border-color: #8f57ce; }
 html[data-theme="kids"] .kbth-btn.on { border-color: #611ab2; background: #f4effa; box-shadow: 0 0 0 2px rgba(97,26,178,.18); }
 html[data-theme="kids"] .kbth-btn:focus-visible { outline-color: #611ab2; }

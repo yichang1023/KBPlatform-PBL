@@ -767,11 +767,13 @@ html[data-theme="contrast"] .kbui-item:hover { background: #0a0a0a; }
 html[data-theme="contrast"] .kbui-item i { color: #ffe53d; }
 html[data-theme="contrast"] .kbui-item.danger { color: #fca5a5; }
 html[data-theme="contrast"] .kbui-sep { background: #0b0b0b; }
-html[data-theme="contrast"] .kbui-chipbtn, html[data-theme="contrast"] .kbth-fab { background: rgba(8,8,8,.92); border-color: #a8a8a8; }
+html[data-theme="contrast"] .kbui-chipbtn, html[data-theme="contrast"] .kbui-themebtn, html[data-theme="contrast"] .kbth-fab { background: rgba(8,8,8,.92); border-color: #a8a8a8; }
 html[data-theme="contrast"] .kbui-notice.info { background: #0a0a0a; color: #ffe53d; border-color: #a8a8a8; }
 html[data-theme="contrast"] .kbui-notice.warn { background: #3a2f17; color: #fde68a; border-color: #6b5420; }
 html[data-theme="contrast"] .kbui-notice.danger { background: #3b1f22; color: #fecaca; border-color: #6b2a2f; }
 html[data-theme="contrast"] .kbth-box { border-color: #a8a8a8; }
+html[data-theme="contrast"] button.kbth-nav.kbth-nav-plain { color: #f5f5f5; }
+html[data-theme="contrast"] button.kbth-nav.kbth-nav-plain:hover { color: #ffe53d; background: #0b0b0b; }
 html[data-theme="contrast"] .kbth-h { color: #f5f5f5; }
 html[data-theme="contrast"] .kbth-sub { color: #f5f5f5; }
 html[data-theme="contrast"] .kbth-h i { color: #ffe53d; }
